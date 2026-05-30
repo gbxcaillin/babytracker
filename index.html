@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Baby Tracker 🍼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fdf6ee;
+      --blush: #f2c4b0;
+      --blush-dark: #e8a88e;
+      --sage: #a8c5a0;
+      --sage-dark: #7fab74;
+      --sky: #a8c8e0;
+      --sky-dark: #7aaec8;
+      --lavender: #c8b8e8;
+      --lavender-dark: #a090cc;
+      --peach: #f5d0a8;
+      --peach-dark: #e0a868;
+      --sand: #d4b896;
+      --text: #3d2c1e;
+      --text-light: #7a6052;
+      --card: #ffffff;
+      --shadow: rgba(61,44,30,0.08);
+      --shadow-md: rgba(61,44,30,0.14);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4b896' fill-opacity='0.07'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 32px 0 16px;
+    }
+    .header-icon {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 6px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    header h1 {
+      font-family: 'Lora', serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+    header p {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 3px;
+      font-style: italic;
+      font-family: 'Lora', serif;
+    }
+
+    /* ── Setup banner ── */
+    #setup-banner {
+      background: #fff3cd;
+      border: 1.5px solid #f0c040;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #5a4200;
+    }
+    #setup-banner strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    #setup-banner.hidden { display: none; }
+    .url-row { display: flex; gap: 8px; margin-top: 10px; }
+    .url-row input {
+      flex: 1;
+      border: 1.5px solid #f0c040;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      background: #fffdf0;
+      color: var(--text);
+      outline: none;
+    }
+    .url-row button {
+      background: #f0c040;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      color: #3d2c00;
+      cursor: pointer;
+    }
+
+    /* ── Tab nav ── */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-light);
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    .tab-btn .tab-emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+    .tab-btn.active-nappy {
+      border-color: var(--blush-dark);
+      background: #fff5f0;
+      color: var(--blush-dark);
+    }
+    .tab-btn.active-feed {
+      border-color: var(--lavender-dark);
+      background: #f5f0ff;
+      color: var(--lavender-dark);
+    }
+
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Today summary cards ── */
+    .today-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .today-label {
+      font-family: 'Lora', serif;
+      font-size: 12px;
+      color: var(--text-light);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .today-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--cream);
+      border-radius: 50px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .today-total { margin-left: auto; text-align: center; min-width: 52px; }
+    .today-total .num {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--blush-dark);
+    }
+    .today-total .num.feed-color { color: var(--lavender-dark); }
+    .today-total .lbl {
+      font-size: 10px;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Log cards ── */
+    .log-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+    .log-card h2 {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* ── Type grids ── */
+    .type-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .type-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .type-grid-sub {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .type-btn {
+      background: var(--cream);
+      border: 2.5px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 14px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+      font-family: 'Nunito', sans-serif;
+    }
+    .type-btn .t-emoji { font-size: 26px; display: block; margin-bottom: 5px; }
+    .type-btn .t-label { font-size: 12px; font-weight: 700; color: var(--text-light); }
+    .type-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-md); }
+
+    /* nappy active states */
+    .type-btn.active-wet   { background:#e8f4fb; border-color:var(--sky-dark); }
+    .type-btn.active-wet .t-label   { color:var(--sky-dark); }
+    .type-btn.active-poo   { background:#fdf0e8; border-color:var(--blush-dark); }
+    .type-btn.active-poo .t-label   { color:var(--blush-dark); }
+    .type-btn.active-both  { background:#f0f7ee; border-color:var(--sage-dark); }
+    .type-btn.active-both .t-label  { color:var(--sage-dark); }
+
+    /* feed active states */
+    .type-btn.active-breast  { background:#f5f0ff; border-color:var(--lavender-dark); }
+    .type-btn.active-breast .t-label { color:var(--lavender-dark); }
+    .type-btn.active-bottle  { background:#fff8ee; border-color:var(--peach-dark); }
+    .type-btn.active-bottle .t-label { color:var(--peach-dark); }
+
+    /* side active states */
+    .type-btn.active-left   { background:#f0f7ff; border-color:#6090d0; }
+    .type-btn.active-left .t-label  { color:#6090d0; }
+    .type-btn.active-right  { background:#fff0f7; border-color:#d06090; }
+    .type-btn.active-right .t-label { color:#d06090; }
+    .type-btn.active-sides  { background:#f7f0ff; border-color:#9060c0; }
+    .type-btn.active-sides .t-label { color:#9060c0; }
+
+    /* ── Time row ── */
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+    .time-row input[type="datetime-local"] {
+      flex: 1;
+      border: 1.5px solid #e0d4c8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--cream);
+      outline: none;
+    }
+    .time-row input:focus { border-color: var(--blush-dark); }
+
+    /* ── Duration row ── */
+    .duration-section { margin-bottom: 18px; }
+    .duration-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dur-tab {
+      flex: 1;
+      padding: 7px;
+      border: 1.5px solid #e0d4c8;
+      border-radius: 8px;
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .dur-tab.active { background: var(--lavender); border-color: var(--lavender-dark); color: #3a2060; }
+
+    /* Timer UI */
+    .timer-ui { text-align: center; }
+    .timer-display {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-display.running { color: var(--lavender-dark); }
+    .timer-btns { display: flex; gap: 10px; justify-content: center; }
+    .timer-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .timer-btn.start  { background: var(--lavender); color: #3a2060; }
+    .timer-btn.stop   { background: var(--peach);    color: #5a2a00; }
+    .timer-btn.reset  { background: var(--cream);    color: var(--text-light); border: 1.5px solid #e0d4c8; }
+    .timer-btn:hover  { transform: translateY(-1px); box-shadow: 0 4px 10px var(--shadow-md); }
+
+    /* Manual duration */
+    .manual-dur {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .manual-dur input {
+      width: 70px;
+      border: 1.5px solid #e0d4c8;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--cream);
+      outline: none;
+      text-align: center;
+    }
+    .manual-dur input:focus { border-color: var(--lavender-dark); }
+    .manual-dur span { font-size: 13px; color: var(--text-light); font-weight: 600; }
+
+    /* ── Notes ── */
+    .notes-row { margin-bottom: 18px; }
+    .notes-row textarea {
+      width: 100%;
+      border: 1.5px solid #e0d4c8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--cream);
+      resize: none;
+      height: 56px;
+      outline: none;
+    }
+    .notes-row textarea:focus { border-color: var(--blush-dark); }
+    .notes-row textarea::placeholder { color: #c0aa98; }
+
+    /* ── Submit buttons ── */
+    .log-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      letter-spacing: 0.2px;
+    }
+    .log-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 16px var(--shadow-md); }
+    .log-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log-btn.wet    { background: var(--sky);       color: #1a4a6a; }
+    .log-btn.poo    { background: var(--blush);     color: #6a2a0a; }
+    .log-btn.both   { background: var(--sage);      color: #1a4a1a; }
+    .log-btn.breast { background: var(--lavender);  color: #3a2060; }
+    .log-btn.bottle { background: var(--peach);     color: #5a3000; }
+    .log-btn.none   { background: #e8e0d8;          color: var(--text-light); }
+    .log-btn.saving { animation: pulse 1s ease-in-out infinite; }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:0.6; }
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 999;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+    }
+    #toast.show  { transform: translateX(-50%) translateY(0); }
+    #toast.error { background: #c0392b; }
+
+    /* ── History ── */
+    .history-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .history-header h2 {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .export-btn {
+      background: var(--cream);
+      border: 1.5px solid var(--sand);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .export-btn:hover { background: var(--sand); color: var(--text); }
+
+    .day-group { margin-bottom: 20px; }
+    .day-heading {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #ede0d4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .day-mini-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 50px;
+    }
+    .dp-wet    { background:#e8f4fb; color:var(--sky-dark); }
+    .dp-poo    { background:#fdf0e8; color:var(--blush-dark); }
+    .dp-both   { background:#f0f7ee; color:var(--sage-dark); }
+    .dp-breast { background:#f5f0ff; color:var(--lavender-dark); }
+    .dp-bottle { background:#fff8ee; color:var(--peach-dark); }
+
+    .entry-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f5ede5;
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform:translateX(-6px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+    .entry-row:last-child { border-bottom: none; }
+
+    .entry-type-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .badge-wet    { background:#e8f4fb; }
+    .badge-poo    { background:#fdf0e8; }
+    .badge-both   { background:#f0f7ee; }
+    .badge-breast { background:#f5f0ff; }
+    .badge-bottle { background:#fff8ee; }
+
+    .entry-info { flex: 1; min-width: 0; }
+    .entry-time { font-size: 14px; font-weight: 700; }
+    .entry-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+    .entry-note { font-size: 12px; color: var(--text-light); font-style: italic; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .entry-delete {
+      background: none;
+      border: none;
+      color: #d4c4b8;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 6px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    .entry-delete:hover { color: #c0392b; }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--text-light);
+      font-size: 14px;
+      font-style: italic;
+      font-family: 'Lora', serif;
+    }
+    .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .loading-dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--sand);
+      animation: dot 1.2s ease-in-out infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay:0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay:0.4s; }
+    @keyframes dot {
+      0%,80%,100% { transform:scale(0.7); opacity:0.4; }
+      40%          { transform:scale(1);   opacity:1; }
+    }
+
+    .load-more-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--sand);
+      border-radius: var(--radius-sm);
+      background: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .load-more-btn:hover { background: var(--cream); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <span class="header-icon">🍼</span>
+    <h1>Baby Tracker</h1>
+    <p>keeping count so you don't have to remember</p>
+  </header>
+
+  <!-- Setup Banner -->
+  <div id="setup-banner">
+    <strong>⚙️ One-time setup needed</strong>
+    Paste your Google Apps Script Web App URL below to connect to Google Sheets.
+    <div class="url-row">
+      <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button onclick="saveScriptUrl()">Save</button>
+    </div>
+  </div>
+
+  <!-- Tab Nav -->
+  <div class="tab-nav">
+    <button class="tab-btn active-nappy" id="tab-nappy" onclick="switchTab('nappy')">
+      <span class="tab-emoji">🧷</span>Nappies
+    </button>
+    <button class="tab-btn" id="tab-feed" onclick="switchTab('feed')">
+      <span class="tab-emoji">🍼</span>Feeds
+    </button>
+  </div>
+
+  <!-- ══════════════ NAPPY PANEL ══════════════ -->
+  <div class="panel active" id="panel-nappy">
+
+    <!-- Today summary -->
+    <div class="today-card">
+      <div style="flex:1">
+        <div class="today-label">Today's nappies</div>
+        <div class="today-stats">
+          <div class="stat-pill">💧 <span id="n-count-wet">0</span></div>
+          <div class="stat-pill">💩 <span id="n-count-poo">0</span></div>
+          <div class="stat-pill">🌿 <span id="n-count-both">0</span></div>
+        </div>
+      </div>
+      <div class="today-total">
+        <div class="num" id="n-count-total">0</div>
+        <div class="lbl">total</div>
+      </div>
+    </div>
+
+    <!-- Log nappy -->
+    <div class="log-card">
+      <h2>Log a nappy</h2>
+      <div class="type-grid-3">
+        <button class="type-btn" id="n-btn-wet"  onclick="nappySelectType('wet')">
+          <span class="t-emoji">💧</span><span class="t-label">Wet</span>
+        </button>
+        <button class="type-btn" id="n-btn-poo"  onclick="nappySelectType('poo')">
+          <span class="t-emoji">💩</span><span class="t-label">Poo</span>
+        </button>
+        <button class="type-btn" id="n-btn-both" onclick="nappySelectType('both')">
+          <span class="t-emoji">🌿</span><span class="t-label">Both</span>
+        </button>
+      </div>
+      <div class="time-row">
+        <span>🕐</span>
+        <input type="datetime-local" id="n-log-time" />
+      </div>
+      <div class="notes-row">
+        <textarea id="n-log-notes" placeholder="Notes (optional) — colour, consistency…"></textarea>
+      </div>
+      <button class="log-btn none" id="n-log-btn" onclick="submitNappy()" disabled>
+        Select a type to log
+      </button>
+    </div>
+
+    <!-- Nappy history -->
+    <div class="history-card">
+      <div class="history-header">
+        <h2>Nappy history</h2>
+        <button class="export-btn" onclick="exportCSV('nappy')">⬇ CSV</button>
+      </div>
+      <div id="n-history-list">
+        <div class="empty-state">
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+          <div style="margin-top:8px;">Loading…</div>
+        </div>
+      </div>
+      <button class="load-more-btn" id="n-load-more" onclick="loadMore('nappy')" style="display:none">Load more</button>
+    </div>
+
+  </div><!-- /panel-nappy -->
+
+  <!-- ══════════════ FEED PANEL ══════════════ -->
+  <div class="panel" id="panel-feed">
+
+    <!-- Today feed summary -->
+    <div class="today-card">
+      <div style="flex:1">
+        <div class="today-label">Today's feeds</div>
+        <div class="today-stats">
+          <div class="stat-pill">🤱 <span id="f-count-breast">0</span></div>
+          <div class="stat-pill">🍼 <span id="f-count-bottle">0</span></div>
+          <div class="stat-pill" id="f-mins-pill" style="font-size:12px">⏱ <span id="f-count-mins">0</span> min</div>
+        </div>
+      </div>
+      <div class="today-total">
+        <div class="num feed-color" id="f-count-total">0</div>
+        <div class="lbl">feeds</div>
+      </div>
+    </div>
+
+    <!-- Log feed -->
+    <div class="log-card">
+      <h2>Log a feed</h2>
+
+      <!-- Feed type -->
+      <div class="sub-label">Feed type</div>
+      <div class="type-grid-2" style="margin-bottom:16px">
+        <button class="type-btn" id="f-btn-breast" onclick="feedSelectType('breast')">
+          <span class="t-emoji">🤱</span><span class="t-label">Breast</span>
+        </button>
+        <button class="type-btn" id="f-btn-bottle" onclick="feedSelectType('bottle')">
+          <span class="t-emoji">🍼</span><span class="t-label">Bottle</span>
+        </button>
+      </div>
+
+      <!-- Side (breast only) -->
+      <div id="f-side-section" style="display:none">
+        <div class="sub-label">Side</div>
+        <div class="type-grid-sub">
+          <button class="type-btn" id="f-btn-left"  onclick="feedSelectSide('left')">
+            <span class="t-emoji">⬅️</span><span class="t-label">Left</span>
+          </button>
+          <button class="type-btn" id="f-btn-right" onclick="feedSelectSide('right')">
+            <span class="t-emoji">➡️</span><span class="t-label">Right</span>
+          </button>
+          <button class="type-btn" id="f-btn-sides" onclick="feedSelectSide('both')">
+            <span class="t-emoji">↔️</span><span class="t-label">Both</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Duration -->
+      <div class="duration-section">
+        <div class="sub-label">Duration</div>
+        <div class="duration-tabs">
+          <button class="dur-tab active" id="dtab-timer"  onclick="switchDurTab('timer')">⏱ Timer</button>
+          <button class="dur-tab"        id="dtab-manual" onclick="switchDurTab('manual')">✏️ Manual</button>
+        </div>
+
+        <!-- Timer UI -->
+        <div id="dur-timer-ui" class="timer-ui">
+          <div class="timer-display" id="timer-display">00:00</div>
+          <div class="timer-btns">
+            <button class="timer-btn start" id="timer-start-btn" onclick="timerStart()">Start</button>
+            <button class="timer-btn stop"  id="timer-stop-btn"  onclick="timerStop()"  style="display:none">Stop</button>
+            <button class="timer-btn reset" id="timer-reset-btn" onclick="timerReset()" style="display:none">Reset</button>
+          </div>
+        </div>
+
+        <!-- Manual UI -->
+        <div id="dur-manual-ui" style="display:none">
+          <div class="manual-dur">
+            <input type="number" id="dur-mins" min="0" max="120" placeholder="0" />
+            <span>minutes</span>
+            <input type="number" id="dur-secs" min="0" max="59"  placeholder="0" style="margin-left:8px" />
+            <span>seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="time-row">
+        <span>🕐</span>
+        <input type="datetime-local" id="f-log-time" />
+      </div>
+      <div class="notes-row">
+        <textarea id="f-log-notes" placeholder="Notes (optional) — volume, latch, formula brand…"></textarea>
+      </div>
+      <button class="log-btn none" id="f-log-btn" onclick="submitFeed()" disabled>
+        Select a feed type to log
+      </button>
+    </div>
+
+    <!-- Feed history -->
+    <div class="history-card">
+      <div class="history-header">
+        <h2>Feed history</h2>
+        <button class="export-btn" onclick="exportCSV('feed')">⬇ CSV</button>
+      </div>
+      <div id="f-history-list">
+        <div class="empty-state">
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+          <div style="margin-top:8px;">Loading…</div>
+        </div>
+      </div>
+      <button class="load-more-btn" id="f-load-more" onclick="loadMore('feed')" style="display:none">Load more</button>
+    </div>
+
+  </div><!-- /panel-feed -->
+
+</div><!-- /container -->
+
+<div id="toast"></div>
+
+<script>
+// ─── Constants ────────────────────────────────────────────────
+const STORAGE_KEY = 'baby_tracker_script_url';
+const PAGE_SIZE   = 30;
+
+// ─── State ────────────────────────────────────────────────────
+let scriptUrl     = localStorage.getItem(STORAGE_KEY) || '';
+let activeTab     = 'nappy';
+
+// Nappy
+let nappyType     = null;
+let nappyEntries  = [];
+let nappyPage     = PAGE_SIZE;
+
+// Feed
+let feedType      = null;
+let feedSide      = null;
+let feedEntries   = [];
+let feedPage      = PAGE_SIZE;
+
+// Timer
+let timerInterval = null;
+let timerSeconds  = 0;
+let timerRunning  = false;
+let durTab        = 'timer';
+
+// ─── Init ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeNow('n-log-time');
+  setTimeNow('f-log-time');
+
+  if (scriptUrl) {
+    document.getElementById('setup-banner').classList.add('hidden');
+    fetchAll();
+  } else {
+    renderHistory('nappy', []);
+    renderHistory('feed',  []);
+  }
+});
+
+function setTimeNow(id) {
+  const now = new Date();
+  now.setSeconds(0,0);
+  document.getElementById(id).value = now.toISOString().slice(0,16);
+}
+
+// ─── Setup ────────────────────────────────────────────────────
+function saveScriptUrl() {
+  const val = document.getElementById('script-url-input').value.trim();
+  if (!val.startsWith('https://script.google.com')) {
+    return showToast('Please enter a valid Apps Script URL', true);
+  }
+  scriptUrl = val;
+  localStorage.setItem(STORAGE_KEY, scriptUrl);
+  document.getElementById('setup-banner').classList.add('hidden');
+  showToast('✅ Connected!');
+  fetchAll();
+}
+
+// ─── Tab switching ────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('panel-nappy').classList.toggle('active', tab === 'nappy');
+  document.getElementById('panel-feed').classList.toggle('active',  tab === 'feed');
+  document.getElementById('tab-nappy').className = 'tab-btn' + (tab === 'nappy' ? ' active-nappy' : '');
+  document.getElementById('tab-feed').className  = 'tab-btn' + (tab === 'feed'  ? ' active-feed'  : '');
+}
+
+// ─── Nappy type ───────────────────────────────────────────────
+function nappySelectType(type) {
+  nappyType = type;
+  ['wet','poo','both'].forEach(t => {
+    document.getElementById('n-btn-' + t).className = 'type-btn' + (t === type ? ' active-' + t : '');
+  });
+  const labels = { wet:'💧 Log Wet Nappy', poo:'💩 Log Poo Nappy', both:'🌿 Log Wet + Poo' };
+  const btn = document.getElementById('n-log-btn');
+  btn.textContent = labels[type];
+  btn.className   = 'log-btn ' + type;
+  btn.disabled    = false;
+}
+
+// ─── Feed type & side ─────────────────────────────────────────
+function feedSelectType(type) {
+  feedType = type;
+  feedSide = null;
+  ['breast','bottle'].forEach(t => {
+    document.getElementById('f-btn-' + t).className = 'type-btn' + (t === type ? ' active-' + t : '');
+  });
+  // Show/hide side picker
+  document.getElementById('f-side-section').style.display = type === 'breast' ? 'block' : 'none';
+  if (type !== 'breast') {
+    ['left','right','sides'].forEach(s => document.getElementById('f-btn-' + s).className = 'type-btn');
+  }
+  updateFeedBtn();
+}
+
+function feedSelectSide(side) {
+  feedSide = side;
+  const map = { left:'left', right:'right', both:'sides' };
+  ['left','right','both'].forEach(s => {
+    document.getElementById('f-btn-' + map[s]).className = 'type-btn' + (s === side ? ' active-' + map[s] : '');
+  });
+  updateFeedBtn();
+}
+
+function updateFeedBtn() {
+  const btn = document.getElementById('f-log-btn');
+  if (!feedType) { btn.textContent = 'Select a feed type to log'; btn.className = 'log-btn none'; btn.disabled = true; return; }
+  const sideStr = feedType === 'breast' && feedSide ? ` (${feedSide})` : '';
+  const emojis  = { breast:'🤱', bottle:'🍼' };
+  btn.textContent = `${emojis[feedType]} Log ${feedType === 'breast' ? 'Breast' : 'Bottle'} Feed${sideStr}`;
+  btn.className   = 'log-btn ' + feedType;
+  btn.disabled    = false;
+}
+
+// ─── Duration tab ─────────────────────────────────────────────
+function switchDurTab(tab) {
+  durTab = tab;
+  document.getElementById('dtab-timer').className  = 'dur-tab' + (tab === 'timer'  ? ' active' : '');
+  document.getElementById('dtab-manual').className = 'dur-tab' + (tab === 'manual' ? ' active' : '');
+  document.getElementById('dur-timer-ui').style.display  = tab === 'timer'  ? 'block' : 'none';
+  document.getElementById('dur-manual-ui').style.display = tab === 'manual' ? 'block' : 'none';
+}
+
+// ─── Timer ────────────────────────────────────────────────────
+function timerStart() {
+  if (timerRunning) return;
+  timerRunning = true;
+  // Set start time if timer is at zero
+  if (timerSeconds === 0) setTimeNow('f-log-time');
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+  document.getElementById('timer-start-btn').style.display = 'none';
+  document.getElementById('timer-stop-btn').style.display  = 'inline-block';
+  document.getElementById('timer-reset-btn').style.display = 'none';
+  document.getElementById('timer-display').classList.add('running');
+}
+
+function timerStop() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timer-start-btn').style.display = 'inline-block';
+  document.getElementById('timer-start-btn').textContent   = 'Resume';
+  document.getElementById('timer-stop-btn').style.display  = 'none';
+  document.getElementById('timer-reset-btn').style.display = 'inline-block';
+  document.getElementById('timer-display').classList.remove('running');
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  timerRunning  = false;
+  timerSeconds  = 0;
+  updateTimerDisplay();
+  document.getElementById('timer-start-btn').style.display = 'inline-block';
+  document.getElementById('timer-start-btn').textContent   = 'Start';
+  document.getElementById('timer-stop-btn').style.display  = 'none';
+  document.getElementById('timer-reset-btn').style.display = 'none';
+  document.getElementById('timer-display').classList.remove('running');
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2,'0');
+  const s = String(timerSeconds % 60).padStart(2,'0');
+  document.getElementById('timer-display').textContent = m + ':' + s;
+}
+
+function getDurationSeconds() {
+  if (durTab === 'timer') {
+    return timerSeconds;
+  } else {
+    const m = parseInt(document.getElementById('dur-mins').value) || 0;
+    const s = parseInt(document.getElementById('dur-secs').value) || 0;
+    return m * 60 + s;
+  }
+}
+
+function formatDuration(secs) {
+  if (!secs) return '';
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  if (s === 0) return m + ' min';
+  return m + 'm ' + s + 's';
+}
+
+// ─── Submit nappy ─────────────────────────────────────────────
+async function submitNappy() {
+  if (!nappyType) return;
+  if (!scriptUrl) return showToast('Set up your Google Sheet URL first!', true);
+
+  const btn = document.getElementById('n-log-btn');
+  btn.disabled = true; btn.classList.add('saving'); btn.textContent = 'Saving…';
+
+  const timeVal = document.getElementById('n-log-time').value;
+  const notes   = document.getElementById('n-log-notes').value.trim();
+  const dt      = timeVal ? new Date(timeVal) : new Date();
+
+  const payload = { action:'add', sheet:'nappy', timestamp:dt.toISOString(), type:nappyType, notes };
+
+  try {
+    await fetch(scriptUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    nappyEntries.unshift({ ...payload, id: Date.now().toString() });
+    updateNappySummary();
+    renderHistory('nappy', nappyEntries.slice(0, nappyPage));
+    showToast('✅ Nappy logged!');
+    nappyType = null;
+    ['wet','poo','both'].forEach(t => document.getElementById('n-btn-' + t).className = 'type-btn');
+    btn.textContent = 'Select a type to log'; btn.className = 'log-btn none';
+    document.getElementById('n-log-notes').value = '';
+    setTimeNow('n-log-time');
+    setTimeout(() => fetchHistory('nappy'), 1500);
+  } catch(err) {
+    showToast('Error saving. Check your connection.', true);
+  } finally {
+    btn.disabled = false; btn.classList.remove('saving');
+  }
+}
+
+// ─── Submit feed ──────────────────────────────────────────────
+async function submitFeed() {
+  if (!feedType) return;
+  if (!scriptUrl) return showToast('Set up your Google Sheet URL first!', true);
+
+  const durationSecs = getDurationSeconds();
+  const btn = document.getElementById('f-log-btn');
+  btn.disabled = true; btn.classList.add('saving'); btn.textContent = 'Saving…';
+
+  const timeVal = document.getElementById('f-log-time').value;
+  const notes   = document.getElementById('f-log-notes').value.trim();
+  const dt      = timeVal ? new Date(timeVal) : new Date();
+
+  const payload = {
+    action:'add', sheet:'feed',
+    timestamp: dt.toISOString(),
+    type: feedType,
+    side: feedType === 'breast' ? (feedSide || '') : '',
+    durationSecs,
+    notes
+  };
+
+  try {
+    await fetch(scriptUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    feedEntries.unshift({ ...payload, id: Date.now().toString() });
+    updateFeedSummary();
+    renderHistory('feed', feedEntries.slice(0, feedPage));
+    showToast('✅ Feed logged!');
+
+    // Reset feed form
+    feedType = null; feedSide = null;
+    ['breast','bottle'].forEach(t => document.getElementById('f-btn-' + t).className = 'type-btn');
+    ['left','right','sides'].forEach(s => document.getElementById('f-btn-' + s).className = 'type-btn');
+    document.getElementById('f-side-section').style.display = 'none';
+    btn.textContent = 'Select a feed type to log'; btn.className = 'log-btn none';
+    document.getElementById('f-log-notes').value = '';
+    setTimeNow('f-log-time');
+    timerReset();
+    document.getElementById('dur-mins').value = '';
+    document.getElementById('dur-secs').value = '';
+
+    setTimeout(() => fetchHistory('feed'), 1500);
+  } catch(err) {
+    showToast('Error saving. Check your connection.', true);
+  } finally {
+    btn.disabled = false; btn.classList.remove('saving');
+  }
+}
+
+// ─── Fetch ────────────────────────────────────────────────────
+function fetchAll() {
+  fetchHistory('nappy');
+  fetchHistory('feed');
+}
+
+async function fetchHistory(sheet) {
+  if (!scriptUrl) return;
+  try {
+    const res  = await fetch(`${scriptUrl}?action=get&sheet=${sheet}`, { cache:'no-store' });
+    const data = await res.json();
+    const entries = (data.entries || []).reverse();
+    if (sheet === 'nappy') {
+      nappyEntries = entries; nappyPage = PAGE_SIZE;
+      updateNappySummary();
+      renderHistory('nappy', nappyEntries.slice(0, nappyPage));
+      updateLoadMore('nappy');
+    } else {
+      feedEntries = entries; feedPage = PAGE_SIZE;
+      updateFeedSummary();
+      renderHistory('feed', feedEntries.slice(0, feedPage));
+      updateLoadMore('feed');
+    }
+  } catch(err) {
+    console.error('Fetch error', sheet, err);
+    renderHistory(sheet, []);
+  }
+}
+
+// ─── Today summaries ──────────────────────────────────────────
+function updateNappySummary() {
+  const today = new Date().toDateString();
+  const t = nappyEntries.filter(e => new Date(e.timestamp).toDateString() === today);
+  document.getElementById('n-count-wet').textContent   = t.filter(e=>e.type==='wet').length;
+  document.getElementById('n-count-poo').textContent   = t.filter(e=>e.type==='poo').length;
+  document.getElementById('n-count-both').textContent  = t.filter(e=>e.type==='both').length;
+  document.getElementById('n-count-total').textContent = t.length;
+}
+
+function updateFeedSummary() {
+  const today = new Date().toDateString();
+  const t = feedEntries.filter(e => new Date(e.timestamp).toDateString() === today);
+  const totalMins = Math.round(t.reduce((a,e) => a + (parseInt(e.durationSecs)||0), 0) / 60);
+  document.getElementById('f-count-breast').textContent = t.filter(e=>e.type==='breast').length;
+  document.getElementById('f-count-bottle').textContent = t.filter(e=>e.type==='bottle').length;
+  document.getElementById('f-count-mins').textContent   = totalMins;
+  document.getElementById('f-count-total').textContent  = t.length;
+}
+
+// ─── Render history ───────────────────────────────────────────
+function renderHistory(sheet, entries) {
+  const container = document.getElementById(sheet === 'nappy' ? 'n-history-list' : 'f-history-list');
+  if (!entries || entries.length === 0) {
+    container.innerHTML = `<div class="empty-state">No entries yet — log your first ${sheet === 'nappy' ? 'nappy' : 'feed'} above 👆</div>`;
+    return;
+  }
+
+  const groups = {};
+  entries.forEach(e => {
+    const d = new Date(e.timestamp).toDateString();
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(e);
+  });
+
+  const nappyEmoji = { wet:'💧', poo:'💩', both:'🌿' };
+  const nappyBadge = { wet:'badge-wet', poo:'badge-poo', both:'badge-both' };
+  const nappyDp    = { wet:'dp-wet',   poo:'dp-poo',   both:'dp-both' };
+  const feedEmoji  = { breast:'🤱', bottle:'🍼' };
+  const feedBadge  = { breast:'badge-breast', bottle:'badge-bottle' };
+  const feedDp     = { breast:'dp-breast', bottle:'dp-bottle' };
+
+  let html = '';
+
+  Object.entries(groups).forEach(([day, dayEntries]) => {
+    const dayLabel = formatDay(day);
+
+    if (sheet === 'nappy') {
+      const counts = {wet:0,poo:0,both:0};
+      dayEntries.forEach(e => counts[e.type]++);
+      const pills = Object.entries(counts).filter(([,c])=>c>0)
+        .map(([t,c])=>`<span class="day-mini-pill ${nappyDp[t]}">${nappyEmoji[t]} ${c}</span>`).join('');
+      html += `<div class="day-group"><div class="day-heading"><span>${dayLabel}</span><div class="day-pills">${pills}</div></div>`;
+      dayEntries.forEach(e => {
+        const time = fmt(e.timestamp);
+        html += `<div class="entry-row">
+          <div class="entry-type-badge ${nappyBadge[e.type]}">${nappyEmoji[e.type]}</div>
+          <div class="entry-info">
+            <div class="entry-time">${time}</div>
+            ${e.notes ? `<div class="entry-note">${escapeHtml(e.notes)}</div>` : ''}
+          </div>
+          <button class="entry-delete" onclick="deleteEntry('${e.id||''}','nappy')">✕</button>
+        </div>`;
+      });
+    } else {
+      const counts = {breast:0,bottle:0};
+      dayEntries.forEach(e => counts[e.type] = (counts[e.type]||0)+1);
+      const totalSecs = dayEntries.reduce((a,e)=>a+(parseInt(e.durationSecs)||0),0);
+      const pills = Object.entries(counts).filter(([,c])=>c>0)
+        .map(([t,c])=>`<span class="day-mini-pill ${feedDp[t]}">${feedEmoji[t]} ${c}</span>`).join('');
+      const minPill = totalSecs ? `<span class="day-mini-pill" style="background:#f5f5f5;color:#666">⏱ ${Math.round(totalSecs/60)}m</span>` : '';
+      html += `<div class="day-group"><div class="day-heading"><span>${dayLabel}</span><div class="day-pills">${pills}${minPill}</div></div>`;
+      dayEntries.forEach(e => {
+        const time = fmt(e.timestamp);
+        const sideTxt  = e.side ? ` · ${e.side}` : '';
+        const durTxt   = e.durationSecs ? ` · ${formatDuration(parseInt(e.durationSecs))}` : '';
+        const metaTxt  = (e.type === 'breast' ? 'Breast' : 'Bottle') + sideTxt + durTxt;
+        html += `<div class="entry-row">
+          <div class="entry-type-badge ${feedBadge[e.type]}">${feedEmoji[e.type]}</div>
+          <div class="entry-info">
+            <div class="entry-time">${time}</div>
+            <div class="entry-meta">${metaTxt}</div>
+            ${e.notes ? `<div class="entry-note">${escapeHtml(e.notes)}</div>` : ''}
+          </div>
+          <button class="entry-delete" onclick="deleteEntry('${e.id||''}','feed')">✕</button>
+        </div>`;
+      });
+    }
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ─── Load more ────────────────────────────────────────────────
+function loadMore(sheet) {
+  if (sheet === 'nappy') {
+    nappyPage += PAGE_SIZE;
+    renderHistory('nappy', nappyEntries.slice(0, nappyPage));
+  } else {
+    feedPage += PAGE_SIZE;
+    renderHistory('feed', feedEntries.slice(0, feedPage));
+  }
+  updateLoadMore(sheet);
+}
+
+function updateLoadMore(sheet) {
+  const btn = document.getElementById(sheet === 'nappy' ? 'n-load-more' : 'f-load-more');
+  const all = sheet === 'nappy' ? nappyEntries : feedEntries;
+  const pg  = sheet === 'nappy' ? nappyPage    : feedPage;
+  btn.style.display = all.length > pg ? 'block' : 'none';
+}
+
+// ─── Delete ───────────────────────────────────────────────────
+async function deleteEntry(id, sheet) {
+  if (!id || !scriptUrl) return;
+  if (!confirm('Delete this entry?')) return;
+  try {
+    await fetch(scriptUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'delete', sheet, id }) });
+    if (sheet === 'nappy') {
+      nappyEntries = nappyEntries.filter(e => e.id !== id);
+      updateNappySummary();
+      renderHistory('nappy', nappyEntries.slice(0, nappyPage));
+    } else {
+      feedEntries = feedEntries.filter(e => e.id !== id);
+      updateFeedSummary();
+      renderHistory('feed', feedEntries.slice(0, feedPage));
+    }
+    showToast('Entry deleted');
+  } catch(err) { showToast('Could not delete entry', true); }
+}
+
+// ─── Export CSV ───────────────────────────────────────────────
+function exportCSV(sheet) {
+  const entries = sheet === 'nappy' ? nappyEntries : feedEntries;
+  if (!entries.length) return showToast('No entries to export yet', true);
+
+  let rows;
+  if (sheet === 'nappy') {
+    rows = [['Timestamp','Date','Time','Type','Notes']];
+    entries.forEach(e => {
+      const dt = new Date(e.timestamp);
+      rows.push([e.timestamp, dt.toLocaleDateString('en-AU'), dt.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}), e.type, e.notes||'']);
+    });
+  } else {
+    rows = [['Timestamp','Date','Time','Type','Side','Duration (secs)','Duration','Notes']];
+    entries.forEach(e => {
+      const dt = new Date(e.timestamp);
+      rows.push([e.timestamp, dt.toLocaleDateString('en-AU'), dt.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}), e.type, e.side||'', e.durationSecs||'', formatDuration(parseInt(e.durationSecs)||0), e.notes||'']);
+    });
+  }
+
+  const csv  = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `${sheet}-tracker-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('CSV downloaded!');
+}
+
+// ─── Helpers ──────────────────────────────────────────────────
+function fmt(ts) {
+  return new Date(ts).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+}
+function formatDay(ds) {
+  const today = new Date().toDateString();
+  const yest  = new Date(Date.now()-86400000).toDateString();
+  if (ds === today) return 'Today';
+  if (ds === yest)  return 'Yesterday';
+  return new Date(ds).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+}
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isError ? 'error show' : 'show';
+  setTimeout(() => { t.className = isError ? 'error' : ''; }, 2800);
+}
+</script>
+</body>
+</html>
