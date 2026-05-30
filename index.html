@@ -830,7 +830,9 @@ window.addEventListener('DOMContentLoaded', () => {
 function setTimeNow(id) {
   const now = new Date();
   now.setSeconds(0,0);
-  document.getElementById(id).value = now.toISOString().slice(0,16);
+  // Shift to local time so datetime-local input shows the correct local time
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  document.getElementById(id).value = local.toISOString().slice(0,16);
 }
 
 // ─── Setup ────────────────────────────────────────────────────
@@ -985,7 +987,7 @@ async function submitNappy() {
   const notes   = document.getElementById('n-log-notes').value.trim();
   const dt      = timeVal ? new Date(timeVal) : new Date();
 
-  const payload = { action:'add', sheet:'nappy', timestamp:dt.toISOString(), type:nappyType, notes };
+  const payload = { action:'add', sheet:'nappy', timestamp:dt.toISOString(), offsetMins:new Date().getTimezoneOffset(), type:nappyType, notes };
 
   try {
     await fetch(scriptUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
@@ -1022,6 +1024,7 @@ async function submitFeed() {
   const payload = {
     action:'add', sheet:'feed',
     timestamp: dt.toISOString(),
+    offsetMins: new Date().getTimezoneOffset(),
     type: feedType,
     side: feedType === 'breast' ? (feedSide || '') : '',
     durationSecs,
