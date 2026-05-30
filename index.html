@@ -673,6 +673,164 @@
     [data-theme="dark"] .load-more-btn { border-color: var(--border); color: var(--text-light); }
     [data-theme="dark"] .dur-tab { background: var(--card-alt); border-color: var(--border); }
     [data-theme="dark"] .timer-btn.reset { background: var(--card-alt); border-color: var(--border); }
+
+    /* ── Baby card ── */
+    .baby-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px var(--shadow);
+      transition: background 0.3s ease;
+    }
+
+    /* Setup state */
+    .baby-setup {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .baby-setup-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .baby-setup label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+    .baby-setup input[type="text"] {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card-alt);
+      outline: none;
+    }
+    .baby-setup input[type="date"] {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card-alt);
+      outline: none;
+    }
+    .baby-setup input:focus { border-color: var(--sage-dark); }
+    .baby-save-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--sage);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .baby-save-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow-md); }
+
+    /* Info state */
+    .baby-info { display: none; }
+    .baby-info.visible { display: block; }
+    .baby-setup.hidden { display: none; }
+
+    .baby-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .baby-name {
+      font-family: 'Lora', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .baby-edit-btn {
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+    }
+    .baby-edit-btn:hover { background: var(--border); }
+
+    .baby-age-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .age-cell {
+      background: var(--card-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .age-cell .age-num {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--sage-dark);
+    }
+    .age-cell .age-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-light);
+      margin-top: 3px;
+    }
+
+    /* Nappy guide */
+    .nappy-guide {
+      background: var(--card-alt);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border-left: 3px solid var(--sage-dark);
+    }
+    .nappy-guide-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+    .nappy-guide-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+    .nappy-guide-row .guide-label { color: var(--text-light); }
+    .nappy-guide-row .guide-val   { font-weight: 800; color: var(--text); }
+    .nappy-guide-note {
+      font-size: 11px;
+      color: var(--text-light);
+      font-style: italic;
+      margin-top: 8px;
+      font-family: 'Lora', serif;
+    }
+    [data-theme="dark"] .baby-setup input { background: var(--card-alt); }
   </style>
  </head>
  <body>
@@ -689,6 +847,51 @@
     <div class="url-row">
      <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec">
      <button onclick="saveScriptUrl()">Save</button>
+    </div>
+   </div>
+   <!-- Baby Info Card -->
+   <div class="baby-card" id="baby-card">
+    <!-- Setup form (shown when no DOB saved) -->
+    <div class="baby-setup" id="baby-setup">
+     <div style="font-family:'Lora',serif; font-size:16px; font-weight:600; color:var(--text);">👶 Who are we tracking?</div>
+     <div class="baby-setup-row">
+      <label for="baby-name-input">Name</label> <input type="text" id="baby-name-input" placeholder="Baby's name" maxlength="30">
+     </div>
+     <div class="baby-setup-row">
+      <label for="baby-dob-input">Born</label> <input type="date" id="baby-dob-input">
+     </div>
+     <button class="baby-save-btn" onclick="saveBabyInfo()">Save baby info</button>
+    </div>
+    <!-- Info display (shown when DOB is saved) -->
+    <div class="baby-info" id="baby-info">
+     <div class="baby-name-row">
+      <div class="baby-name" id="baby-name-display">Baby</div>
+      <button class="baby-edit-btn" onclick="editBabyInfo()">Edit</button>
+     </div>
+     <div class="baby-age-grid">
+      <div class="age-cell">
+       <div class="age-num" id="age-days">—</div>
+       <div class="age-lbl">Days old</div>
+      </div>
+      <div class="age-cell">
+       <div class="age-num" id="age-weeks">—</div>
+       <div class="age-lbl">Weeks old</div>
+      </div>
+      <div class="age-cell">
+       <div class="age-num" id="age-months">—</div>
+       <div class="age-lbl">Months old</div>
+      </div>
+     </div>
+     <div class="nappy-guide">
+      <div class="nappy-guide-title">📋 Expected nappies today</div>
+      <div class="nappy-guide-row">
+       <span class="guide-label">💧 Wet nappies</span> <span class="guide-val" id="guide-wet">—</span>
+      </div>
+      <div class="nappy-guide-row">
+       <span class="guide-label">💩 Dirty nappies</span> <span class="guide-val" id="guide-poo">—</span>
+      </div>
+      <div class="nappy-guide-note" id="guide-note"></div>
+     </div>
     </div>
    </div>
    <!-- Tab Nav -->
@@ -1328,6 +1531,101 @@ function showToast(msg, isError=false) {
   t.className = isError ? 'error show' : 'show';
   setTimeout(() => { t.className = isError ? 'error' : ''; }, 2800);
 }
+
+// ─── Baby info ────────────────────────────────────────────────
+const BABY_KEY = 'baby_tracker_baby';
+
+function saveBabyInfo() {
+  const name = document.getElementById('baby-name-input').value.trim();
+  const dob  = document.getElementById('baby-dob-input').value;
+  if (!dob) { showToast('Please enter a date of birth', true); return; }
+  const data = { name: name || 'Baby', dob };
+  localStorage.setItem(BABY_KEY, JSON.stringify(data));
+  renderBabyInfo(data);
+  showToast('✅ Baby info saved!');
+}
+
+function editBabyInfo() {
+  const data = getBabyData();
+  if (data) {
+    document.getElementById('baby-name-input').value = data.name;
+    document.getElementById('baby-dob-input').value  = data.dob;
+  }
+  document.getElementById('baby-setup').classList.remove('hidden');
+  document.getElementById('baby-info').classList.remove('visible');
+}
+
+function getBabyData() {
+  try { return JSON.parse(localStorage.getItem(BABY_KEY)); } catch { return null; }
+}
+
+function renderBabyInfo(data) {
+  if (!data || !data.dob) {
+    document.getElementById('baby-setup').classList.remove('hidden');
+    document.getElementById('baby-info').classList.remove('visible');
+    return;
+  }
+
+  document.getElementById('baby-setup').classList.add('hidden');
+  document.getElementById('baby-info').classList.add('visible');
+  document.getElementById('baby-name-display').textContent = data.name || 'Baby';
+
+  // Age calculations
+  const dob   = new Date(data.dob);
+  const today = new Date();
+  // Normalise to midnight local time
+  dob.setHours(0,0,0,0);
+  today.setHours(0,0,0,0);
+
+  const totalDays = Math.floor((today - dob) / 86400000);
+  const weeks     = Math.floor(totalDays / 7);
+
+  // Months: count calendar months, then check if day-of-month has passed
+  let months = (today.getFullYear() - dob.getFullYear()) * 12 + (today.getMonth() - dob.getMonth());
+  if (today.getDate() < dob.getDate()) months--;
+  months = Math.max(0, months);
+
+  document.getElementById('age-days').textContent   = totalDays;
+  document.getElementById('age-weeks').textContent  = weeks;
+  document.getElementById('age-months').textContent = months;
+
+  // Nappy expectations based on age
+  const guide = getNappyGuide(totalDays);
+  document.getElementById('guide-wet').textContent  = guide.wet;
+  document.getElementById('guide-poo').textContent  = guide.poo;
+  document.getElementById('guide-note').textContent = guide.note;
+}
+
+function getNappyGuide(days) {
+  // Sources: Raising Children Network / Australian Breastfeeding Association guidance
+  if (days <= 1) {
+    return { wet: '1–2', poo: '1–2', note: 'Day 1 — meconium (dark, tarry stools) is normal.' };
+  } else if (days <= 2) {
+    return { wet: '2–3', poo: '1–2', note: 'Day 2 — meconium continuing, first wet nappies appearing.' };
+  } else if (days <= 4) {
+    return { wet: '3–5', poo: '2–3', note: 'Days 3–4 — stools transitioning from dark to greenish-yellow.' };
+  } else if (days <= 7) {
+    return { wet: '5–6', poo: '3–4', note: 'Days 5–7 — milk coming in, wet count should be increasing.' };
+  } else if (days <= 28) {
+    return { wet: '6–8', poo: '3–4', note: 'Weeks 1–4 — at least 6 heavy wet nappies is a good feeding sign.' };
+  } else if (days <= 56) {
+    return { wet: '5–6', poo: '1–4', note: 'Month 2 — dirty nappy frequency can vary widely, this is normal.' };
+  } else if (days <= 90) {
+    return { wet: '4–6', poo: '1–3', note: 'Months 2–3 — some breastfed babies go several days between poos.' };
+  } else if (days <= 180) {
+    return { wet: '4–5', poo: '1–2', note: 'Months 3–6 — frequency reducing as feeds become more efficient.' };
+  } else if (days <= 365) {
+    return { wet: '3–5', poo: '1–2', note: 'Months 6–12 — solids introduction may change frequency and consistency.' };
+  } else {
+    return { wet: '2–4', poo: '1–2', note: 'Over 12 months — nappy count varies greatly between toddlers.' };
+  }
+}
+
+// Init baby card on load
+(function initBaby() {
+  const data = getBabyData();
+  if (data) renderBabyInfo(data);
+})();
 
 // ─── Theme ────────────────────────────────────────────────────
 function applyTheme(theme) {
