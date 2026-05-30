@@ -1202,7 +1202,8 @@ async function deleteEntry(id, sheet) {
   if (!id || !scriptUrl) return;
   if (!confirm('Delete this entry?')) return;
   try {
-    await fetch(scriptUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'delete', sheet, id }) });
+    // Delete goes via GET so we get a real CORS response (POST uses no-cors fire-and-forget)
+    await fetch(`${scriptUrl}?action=delete&sheet=${sheet}&id=${encodeURIComponent(id)}`, { cache:'no-store' });
     if (sheet === 'nappy') {
       nappyEntries = nappyEntries.filter(e => e.id !== id);
       updateNappySummary();
