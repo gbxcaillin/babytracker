@@ -1,48 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Baby Tracker 🍼</title>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;family=Lora:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
   <style>
+    /* ── Morning Mist (light) ── */
     :root {
-      --cream: #fdf6ee;
-      --blush: #f2c4b0;
-      --blush-dark: #e8a88e;
-      --sage: #a8c5a0;
-      --sage-dark: #7fab74;
-      --sky: #a8c8e0;
-      --sky-dark: #7aaec8;
-      --lavender: #c8b8e8;
-      --lavender-dark: #a090cc;
-      --peach: #f5d0a8;
-      --peach-dark: #e0a868;
-      --sand: #d4b896;
-      --text: #3d2c1e;
-      --text-light: #7a6052;
-      --card: #ffffff;
-      --shadow: rgba(61,44,30,0.08);
-      --shadow-md: rgba(61,44,30,0.14);
-      --radius: 20px;
-      --radius-sm: 12px;
+      --bg:           #eef1f6;
+      --cream:        #eef1f6;
+      --card:         #ffffff;
+      --card-alt:     #f4f6fa;
+      --border:       #dde2ec;
+      --text:         #1e2a3a;
+      --text-light:   #5a6a80;
+      --sand:         #b0bece;
+
+      /* accents */
+      --blush:        #c8d8f0;
+      --blush-dark:   #7a9ec8;
+      --sage:         #b8d4cc;
+      --sage-dark:    #5a9488;
+      --sky:          #b8cce8;
+      --sky-dark:     #5880b0;
+      --lavender:     #ccc0e0;
+      --lavender-dark:#7860b0;
+      --peach:        #d4c4f0;
+      --peach-dark:   #8868c0;
+
+      --shadow:       rgba(30,42,58,0.07);
+      --shadow-md:    rgba(30,42,58,0.13);
+      --radius:       20px;
+      --radius-sm:    12px;
+
+      --toggle-bg:    #dde2ec;
+      --toggle-icon:  '🌙';
+    }
+
+    /* ── Forest Night (dark) ── */
+    [data-theme="dark"] {
+      --bg:           #111a14;
+      --cream:        #111a14;
+      --card:         #1a2a1e;
+      --card-alt:     #162018;
+      --border:       #2a3d2e;
+      --text:         #d4e8d0;
+      --text-light:   #7a9e80;
+      --sand:         #3a5440;
+
+      /* accents */
+      --blush:        #2a4030;
+      --blush-dark:   #6aab78;
+      --sage:         #1e3828;
+      --sage-dark:    #5a9868;
+      --sky:          #1a3028;
+      --sky-dark:     #4a8868;
+      --lavender:     #203430;
+      --lavender-dark:#50a888;
+      --peach:        #2a3c28;
+      --peach-dark:   #78b878;
+
+      --shadow:       rgba(0,0,0,0.25);
+      --shadow-md:    rgba(0,0,0,0.40);
+
+      --toggle-bg:    #2a3d2e;
+      --toggle-icon:  '☀️';
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Nunito', sans-serif;
-      background: var(--cream);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 60px;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4b896' fill-opacity='0.07'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23aabbcc' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
       pointer-events: none;
       z-index: 0;
     }
@@ -581,213 +622,231 @@
       cursor: pointer;
       margin-top: 8px;
     }
-    .load-more-btn:hover { background: var(--cream); }
-  </style>
-</head>
-<body>
-<div class="container">
+    .load-more-btn:hover { background: var(--card-alt); }
 
-  <header>
+    /* ── Theme toggle ── */
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      margin-top: 36px;
+      background: var(--toggle-bg);
+      border: none;
+      border-radius: 50px;
+      padding: 7px 14px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+      line-height: 1;
+      z-index: 10;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    /* ensure header is relative for toggle positioning */
+    header { position: relative; }
+
+    /* card & input transitions */
+    .today-card, .log-card, .history-card, .tab-btn,
+    input, textarea, .type-btn, .stat-pill, .day-mini-pill {
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* dark mode input/textarea overrides */
+    [data-theme="dark"] input,
+    [data-theme="dark"] textarea {
+      background: var(--card-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+    }
+    [data-theme="dark"] .type-btn { background: var(--card-alt); }
+    [data-theme="dark"] .stat-pill { background: var(--card-alt); }
+    [data-theme="dark"] .entry-row { border-color: var(--border); }
+    [data-theme="dark"] .day-heading { border-color: var(--border); }
+    [data-theme="dark"] #setup-banner { background: #2a2a00; border-color: #706000; color: #e0cc80; }
+    [data-theme="dark"] .url-row input { background: #1e1c00; border-color: #706000; }
+    [data-theme="dark"] .url-row button { background: #807000; color: #fff8d0; }
+    [data-theme="dark"] .export-btn { background: var(--card-alt); border-color: var(--border); color: var(--text-light); }
+    [data-theme="dark"] .export-btn:hover { background: var(--border); }
+    [data-theme="dark"] .load-more-btn { border-color: var(--border); color: var(--text-light); }
+    [data-theme="dark"] .dur-tab { background: var(--card-alt); border-color: var(--border); }
+    [data-theme="dark"] .timer-btn.reset { background: var(--card-alt); border-color: var(--border); }
+  </style>
+ </head>
+ <body>
+  <div class="container">
+   <header>
+    <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
     <span class="header-icon">🍼</span>
     <h1>Baby Tracker</h1>
     <p>keeping count so you don't have to remember</p>
-  </header>
-
-  <!-- Setup Banner -->
-  <div id="setup-banner">
-    <strong>⚙️ One-time setup needed</strong>
-    Paste your Google Apps Script Web App URL below to connect to Google Sheets.
+   </header>
+   <!-- Setup Banner -->
+   <div id="setup-banner">
+    <strong>⚙️ One-time setup needed</strong> Paste your Google Apps Script Web App URL below to connect to Google Sheets.
     <div class="url-row">
-      <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
-      <button onclick="saveScriptUrl()">Save</button>
+     <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+     <button onclick="saveScriptUrl()">Save</button>
     </div>
-  </div>
-
-  <!-- Tab Nav -->
-  <div class="tab-nav">
-    <button class="tab-btn active-nappy" id="tab-nappy" onclick="switchTab('nappy')">
-      <span class="tab-emoji">🧷</span>Nappies
-    </button>
-    <button class="tab-btn" id="tab-feed" onclick="switchTab('feed')">
-      <span class="tab-emoji">🍼</span>Feeds
-    </button>
-  </div>
-
-  <!-- ══════════════ NAPPY PANEL ══════════════ -->
-  <div class="panel active" id="panel-nappy">
-
+   </div>
+   <!-- Tab Nav -->
+   <div class="tab-nav">
+    <button class="tab-btn active-nappy" id="tab-nappy" onclick="switchTab('nappy')"><span class="tab-emoji">🧷</span>Nappies</button>
+    <button class="tab-btn" id="tab-feed" onclick="switchTab('feed')"><span class="tab-emoji">🍼</span>Feeds</button>
+   </div>
+   <!-- ══════════════ NAPPY PANEL ══════════════ -->
+   <div class="panel active" id="panel-nappy">
     <!-- Today summary -->
     <div class="today-card">
-      <div style="flex:1">
-        <div class="today-label">Today's nappies</div>
-        <div class="today-stats">
-          <div class="stat-pill">💧 <span id="n-count-wet">0</span></div>
-          <div class="stat-pill">💩 <span id="n-count-poo">0</span></div>
-          <div class="stat-pill">🌿 <span id="n-count-both">0</span></div>
-        </div>
+     <div style="flex:1">
+      <div class="today-label">Today's nappies</div>
+      <div class="today-stats">
+       <div class="stat-pill">
+        💧 <span id="n-count-wet">0</span>
+       </div>
+       <div class="stat-pill">
+        💩 <span id="n-count-poo">0</span>
+       </div>
+       <div class="stat-pill">
+        🌿 <span id="n-count-both">0</span>
+       </div>
       </div>
-      <div class="today-total">
-        <div class="num" id="n-count-total">0</div>
-        <div class="lbl">total</div>
-      </div>
+     </div>
+     <div class="today-total">
+      <div class="num" id="n-count-total">0</div>
+      <div class="lbl">total</div>
+     </div>
     </div>
-
     <!-- Log nappy -->
     <div class="log-card">
-      <h2>Log a nappy</h2>
-      <div class="type-grid-3">
-        <button class="type-btn" id="n-btn-wet"  onclick="nappySelectType('wet')">
-          <span class="t-emoji">💧</span><span class="t-label">Wet</span>
-        </button>
-        <button class="type-btn" id="n-btn-poo"  onclick="nappySelectType('poo')">
-          <span class="t-emoji">💩</span><span class="t-label">Poo</span>
-        </button>
-        <button class="type-btn" id="n-btn-both" onclick="nappySelectType('both')">
-          <span class="t-emoji">🌿</span><span class="t-label">Both</span>
-        </button>
-      </div>
-      <div class="time-row">
-        <span>🕐</span>
-        <input type="datetime-local" id="n-log-time" />
-      </div>
-      <div class="notes-row">
-        <textarea id="n-log-notes" placeholder="Notes (optional) — colour, consistency…"></textarea>
-      </div>
-      <button class="log-btn none" id="n-log-btn" onclick="submitNappy()" disabled>
-        Select a type to log
-      </button>
+     <h2>Log a nappy</h2>
+     <div class="type-grid-3">
+      <button class="type-btn" id="n-btn-wet" onclick="nappySelectType('wet')"><span class="t-emoji">💧</span><span class="t-label">Wet</span></button>
+      <button class="type-btn" id="n-btn-poo" onclick="nappySelectType('poo')"><span class="t-emoji">💩</span><span class="t-label">Poo</span></button>
+      <button class="type-btn" id="n-btn-both" onclick="nappySelectType('both')"><span class="t-emoji">🌿</span><span class="t-label">Both</span></button>
+     </div>
+     <div class="time-row">
+      <span>🕐</span> <input type="datetime-local" id="n-log-time">
+     </div>
+     <div class="notes-row">
+      <textarea id="n-log-notes" placeholder="Notes (optional) — colour, consistency…"></textarea>
+     </div>
+     <button class="log-btn none" id="n-log-btn" onclick="submitNappy()" disabled>Select a type to log</button>
     </div>
-
     <!-- Nappy history -->
     <div class="history-card">
-      <div class="history-header">
-        <h2>Nappy history</h2>
-        <button class="export-btn" onclick="exportCSV('nappy')">⬇ CSV</button>
+     <div class="history-header">
+      <h2>Nappy history</h2>
+      <button class="export-btn" onclick="exportCSV('nappy')">⬇ CSV</button>
+     </div>
+     <div id="n-history-list">
+      <div class="empty-state">
+       <div class="loading-dots">
+        <span></span><span></span><span></span>
+       </div>
+       <div style="margin-top:8px;">Loading…</div>
       </div>
-      <div id="n-history-list">
-        <div class="empty-state">
-          <div class="loading-dots"><span></span><span></span><span></span></div>
-          <div style="margin-top:8px;">Loading…</div>
-        </div>
-      </div>
-      <button class="load-more-btn" id="n-load-more" onclick="loadMore('nappy')" style="display:none">Load more</button>
+     </div>
+     <button class="load-more-btn" id="n-load-more" onclick="loadMore('nappy')" style="display:none">Load more</button>
     </div>
-
-  </div><!-- /panel-nappy -->
-
-  <!-- ══════════════ FEED PANEL ══════════════ -->
-  <div class="panel" id="panel-feed">
-
+   </div>
+   <!-- /panel-nappy -->
+   <!-- ══════════════ FEED PANEL ══════════════ -->
+   <div class="panel" id="panel-feed">
     <!-- Today feed summary -->
     <div class="today-card">
-      <div style="flex:1">
-        <div class="today-label">Today's feeds</div>
-        <div class="today-stats">
-          <div class="stat-pill">🤱 <span id="f-count-breast">0</span></div>
-          <div class="stat-pill">🍼 <span id="f-count-bottle">0</span></div>
-          <div class="stat-pill" id="f-mins-pill" style="font-size:12px">⏱ <span id="f-count-mins">0</span> min</div>
-        </div>
+     <div style="flex:1">
+      <div class="today-label">Today's feeds</div>
+      <div class="today-stats">
+       <div class="stat-pill">
+        🤱 <span id="f-count-breast">0</span>
+       </div>
+       <div class="stat-pill">
+        🍼 <span id="f-count-bottle">0</span>
+       </div>
+       <div class="stat-pill" id="f-mins-pill" style="font-size:12px">
+        ⏱ <span id="f-count-mins">0</span> min
+       </div>
       </div>
-      <div class="today-total">
-        <div class="num feed-color" id="f-count-total">0</div>
-        <div class="lbl">feeds</div>
-      </div>
+     </div>
+     <div class="today-total">
+      <div class="num feed-color" id="f-count-total">0</div>
+      <div class="lbl">feeds</div>
+     </div>
     </div>
-
     <!-- Log feed -->
     <div class="log-card">
-      <h2>Log a feed</h2>
-
-      <!-- Feed type -->
-      <div class="sub-label">Feed type</div>
-      <div class="type-grid-2" style="margin-bottom:16px">
-        <button class="type-btn" id="f-btn-breast" onclick="feedSelectType('breast')">
-          <span class="t-emoji">🤱</span><span class="t-label">Breast</span>
-        </button>
-        <button class="type-btn" id="f-btn-bottle" onclick="feedSelectType('bottle')">
-          <span class="t-emoji">🍼</span><span class="t-label">Bottle</span>
-        </button>
+     <h2>Log a feed</h2>
+     <!-- Feed type -->
+     <div class="sub-label">Feed type</div>
+     <div class="type-grid-2" style="margin-bottom:16px">
+      <button class="type-btn" id="f-btn-breast" onclick="feedSelectType('breast')"><span class="t-emoji">🤱</span><span class="t-label">Breast</span></button>
+      <button class="type-btn" id="f-btn-bottle" onclick="feedSelectType('bottle')"><span class="t-emoji">🍼</span><span class="t-label">Bottle</span></button>
+     </div>
+     <!-- Side (breast only) -->
+     <div id="f-side-section" style="display:none">
+      <div class="sub-label">Side</div>
+      <div class="type-grid-sub">
+       <button class="type-btn" id="f-btn-left" onclick="feedSelectSide('left')"><span class="t-emoji">⬅️</span><span class="t-label">Left</span></button>
+       <button class="type-btn" id="f-btn-right" onclick="feedSelectSide('right')"><span class="t-emoji">➡️</span><span class="t-label">Right</span></button>
+       <button class="type-btn" id="f-btn-sides" onclick="feedSelectSide('both')"><span class="t-emoji">↔️</span><span class="t-label">Both</span></button>
       </div>
-
-      <!-- Side (breast only) -->
-      <div id="f-side-section" style="display:none">
-        <div class="sub-label">Side</div>
-        <div class="type-grid-sub">
-          <button class="type-btn" id="f-btn-left"  onclick="feedSelectSide('left')">
-            <span class="t-emoji">⬅️</span><span class="t-label">Left</span>
-          </button>
-          <button class="type-btn" id="f-btn-right" onclick="feedSelectSide('right')">
-            <span class="t-emoji">➡️</span><span class="t-label">Right</span>
-          </button>
-          <button class="type-btn" id="f-btn-sides" onclick="feedSelectSide('both')">
-            <span class="t-emoji">↔️</span><span class="t-label">Both</span>
-          </button>
-        </div>
+     </div>
+     <!-- Duration -->
+     <div class="duration-section">
+      <div class="sub-label">Duration</div>
+      <div class="duration-tabs">
+       <button class="dur-tab active" id="dtab-timer" onclick="switchDurTab('timer')">⏱ Timer</button>
+       <button class="dur-tab" id="dtab-manual" onclick="switchDurTab('manual')">✏️ Manual</button>
       </div>
-
-      <!-- Duration -->
-      <div class="duration-section">
-        <div class="sub-label">Duration</div>
-        <div class="duration-tabs">
-          <button class="dur-tab active" id="dtab-timer"  onclick="switchDurTab('timer')">⏱ Timer</button>
-          <button class="dur-tab"        id="dtab-manual" onclick="switchDurTab('manual')">✏️ Manual</button>
-        </div>
-
-        <!-- Timer UI -->
-        <div id="dur-timer-ui" class="timer-ui">
-          <div class="timer-display" id="timer-display">00:00</div>
-          <div class="timer-btns">
-            <button class="timer-btn start" id="timer-start-btn" onclick="timerStart()">Start</button>
-            <button class="timer-btn stop"  id="timer-stop-btn"  onclick="timerStop()"  style="display:none">Stop</button>
-            <button class="timer-btn reset" id="timer-reset-btn" onclick="timerReset()" style="display:none">Reset</button>
-          </div>
-        </div>
-
-        <!-- Manual UI -->
-        <div id="dur-manual-ui" style="display:none">
-          <div class="manual-dur">
-            <input type="number" id="dur-mins" min="0" max="120" placeholder="0" />
-            <span>minutes</span>
-            <input type="number" id="dur-secs" min="0" max="59"  placeholder="0" style="margin-left:8px" />
-            <span>seconds</span>
-          </div>
-        </div>
+      <!-- Timer UI -->
+      <div id="dur-timer-ui" class="timer-ui">
+       <div class="timer-display" id="timer-display">00:00</div>
+       <div class="timer-btns">
+        <button class="timer-btn start" id="timer-start-btn" onclick="timerStart()">Start</button>
+        <button class="timer-btn stop" id="timer-stop-btn" onclick="timerStop()" style="display:none">Stop</button>
+        <button class="timer-btn reset" id="timer-reset-btn" onclick="timerReset()" style="display:none">Reset</button>
+       </div>
       </div>
-
-      <div class="time-row">
-        <span>🕐</span>
-        <input type="datetime-local" id="f-log-time" />
+      <!-- Manual UI -->
+      <div id="dur-manual-ui" style="display:none">
+       <div class="manual-dur">
+        <input type="number" id="dur-mins" min="0" max="120" placeholder="0"> <span>minutes</span> <input type="number" id="dur-secs" min="0" max="59" placeholder="0" style="margin-left:8px"> <span>seconds</span>
+       </div>
       </div>
-      <div class="notes-row">
-        <textarea id="f-log-notes" placeholder="Notes (optional) — volume, latch, formula brand…"></textarea>
-      </div>
-      <button class="log-btn none" id="f-log-btn" onclick="submitFeed()" disabled>
-        Select a feed type to log
-      </button>
+     </div>
+     <div class="time-row">
+      <span>🕐</span> <input type="datetime-local" id="f-log-time">
+     </div>
+     <div class="notes-row">
+      <textarea id="f-log-notes" placeholder="Notes (optional) — volume, latch, formula brand…"></textarea>
+     </div>
+     <button class="log-btn none" id="f-log-btn" onclick="submitFeed()" disabled>Select a feed type to log</button>
     </div>
-
     <!-- Feed history -->
     <div class="history-card">
-      <div class="history-header">
-        <h2>Feed history</h2>
-        <button class="export-btn" onclick="exportCSV('feed')">⬇ CSV</button>
+     <div class="history-header">
+      <h2>Feed history</h2>
+      <button class="export-btn" onclick="exportCSV('feed')">⬇ CSV</button>
+     </div>
+     <div id="f-history-list">
+      <div class="empty-state">
+       <div class="loading-dots">
+        <span></span><span></span><span></span>
+       </div>
+       <div style="margin-top:8px;">Loading…</div>
       </div>
-      <div id="f-history-list">
-        <div class="empty-state">
-          <div class="loading-dots"><span></span><span></span><span></span></div>
-          <div style="margin-top:8px;">Loading…</div>
-        </div>
-      </div>
-      <button class="load-more-btn" id="f-load-more" onclick="loadMore('feed')" style="display:none">Load more</button>
+     </div>
+     <button class="load-more-btn" id="f-load-more" onclick="loadMore('feed')" style="display:none">Load more</button>
     </div>
-
-  </div><!-- /panel-feed -->
-
-</div><!-- /container -->
-
-<div id="toast"></div>
-
-<script>
+   </div>
+   <!-- /panel-feed -->
+  </div>
+  <!-- /container -->
+  <div id="toast"></div>
+  <script>
 // ─── Constants ────────────────────────────────────────────────
 const STORAGE_KEY = 'baby_tracker_script_url';
 const PAGE_SIZE   = 30;
@@ -1269,6 +1328,24 @@ function showToast(msg, isError=false) {
   t.className = isError ? 'error show' : 'show';
   setTimeout(() => { t.className = isError ? 'error' : ''; }, 2800);
 }
+
+// ─── Theme ────────────────────────────────────────────────────
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-toggle-btn').textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('baby_tracker_theme', theme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+// Apply saved theme immediately (before paint)
+(function() {
+  const saved = localStorage.getItem('baby_tracker_theme') || 'light';
+  applyTheme(saved);
+})();
 </script>
-</body>
+ </body>
 </html>
